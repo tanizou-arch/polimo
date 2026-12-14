@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>Polimo</title>
+<meta name="claude:search" content="Polimoは、政治のニュースを1日1分、自分のお金の話として読めるスマホ向けアプリの試作品です。住まい・バイト・奨学金を答えると関係しそうなお金が計算され、チャット形式の記事、〇×クイズ、投票診断、制度カレンダー、用語辞典が使えます。青緑を基調にした明るいモバイルアプリの見た目です。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2f3f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Polimo">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--p:#0fb5a0;--s:#2e9bde;--a:#f96167;--al:#fdeded;--ink:#1f2a5c;--sub:#6b6b7a;--line:#e6e6ef;--top:#f1fbfa;--mid:#e9f5ff;--bot:#e2f1ff;--ok:#12b886;--edu:#4c6ef5;--money:#f08c00;--life:#12b886;--vote:#e64980;--bg:#f2f3f7}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}html{scroll-padding-top:84px}
+body{margin:0;color:var(--ink);font:16px/1.6 "Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;background:#e4e6ec;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+#app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;display:flex;flex-direction:column;box-shadow:0 0 40px #0001}
+.scr{flex:1;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 24px) 20px calc(env(safe-area-inset-bottom) + 24px)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h1{font-size:28px;line-height:1.3;margin:8px 0 10px;font-weight:800}
+.lead{color:var(--sub);font-size:14px;margin:0 0 20px}
+.btn{display:block;width:100%;min-height:52px;border-radius:999px;background:var(--a);color:#fff;font-weight:700;font-size:17px;box-shadow:0 6px 16px #f9616740;text-align:center}
+.btn:disabled{opacity:.4;box-shadow:none}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:none;border:1.5px solid var(--line)}
+.link{display:block;margin:14px auto 0;color:var(--sub);font-size:14px;min-height:44px}
+.foot{margin-top:auto;padding-top:20px}
+.hero{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.hero img{width:112px;height:112px;border-radius:26px;margin:0 auto 18px;box-shadow:0 12px 30px #0fb5a040}
+.hero .logo{font-size:40px;font-weight:800;color:var(--p);letter-spacing:.02em;margin:0}
+.hero h1{font-size:26px;margin:18px 0 8px}
+.hero p{color:var(--sub);margin:0}
+.q{font-weight:700;font-size:15px;margin:18px 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:6px 16px;border-radius:999px;background:#fff;border:1.5px solid var(--line);font-size:14px;font-weight:500}
+.chip[aria-pressed=true]{border-color:var(--a);background:var(--al);color:var(--a);font-weight:700}
+.field{width:100%;min-height:48px;border-radius:14px;border:1.5px solid var(--line);padding:10px 14px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.big{background:#fff;border-radius:22px;padding:20px;box-shadow:0 8px 24px #1f2a5c12;margin-top:8px}
+.big .lab{color:var(--sub);font-size:13px}
+.total{font-size:40px;font-weight:800;color:var(--p);line-height:1.2}
+.total small{font-size:18px;color:var(--ink);margin-right:4px}
+.rows{margin-top:14px;display:grid;gap:8px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-radius:14px;background:var(--top);font-size:14px}
+.row b{color:var(--ok);font-size:14px;text-align:right}
+.row.off{opacity:.55}.row.off b{color:var(--sub);font-weight:500}
+.note{font-size:12px;color:var(--sub);margin:12px 0 0}
+.lock{background:linear-gradient(170deg,#1d2f6f,#2e7fd0 55%,#18b3a3);color:#fff;text-align:center}
+.lock .clock{font-size:88px;font-weight:300;line-height:1;margin:56px 0 6px;letter-spacing:.02em}
+.lock .date{font-size:17px;opacity:.9}
+.lock .cap{font-size:12px;opacity:.7;margin-top:8px}
+.notif{display:block;width:100%;text-align:left;margin:36px 0 12px;background:#ffffffe8;color:var(--ink);border-radius:20px;padding:12px 14px;animation:pop .5s .4s backwards}
+.notif .top{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sub)}
+.notif .top img{width:18px;height:18px;border-radius:5px}
+.notif .top span{margin-left:auto}
+.notif b{display:block;margin-top:4px;font-size:15px}
+.notif p{margin:2px 0 0;font-size:13px;color:#3b4366}
+.hint{font-size:13px;opacity:.85}
+.lock .link{color:#fff;opacity:.85;text-decoration:underline}
+.hd{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,var(--p),var(--s));color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 14px 14px;display:flex;align-items:center;gap:6px}
+.hd h2{margin:0;font-size:20px;font-weight:800;flex:1}
+.hd .ic{min-width:44px;min-height:44px;display:grid;place-items:center}
+.hd .sv{background:#ffffff33;border-radius:999px;padding:6px 14px;font-size:14px;font-weight:700;min-height:36px}
+.hd .sv[aria-pressed=true]{background:#fff;color:var(--p)}
+.body{padding:18px 16px calc(env(safe-area-inset-bottom) + 100px);display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 72px)}
+.bub{align-self:flex-start;max-width:88%;background:#fff;border-radius:20px;padding:12px 16px;font-weight:700;box-shadow:0 4px 14px #1f2a5c0d;animation:pop .35s ease-out backwards}
+.me{align-self:flex-end;background:var(--al);color:var(--a)}
+.term{font-size:inherit;color:var(--a);text-decoration:underline dotted 2px;text-underline-offset:5px;font-weight:800;vertical-align:baseline}
+.impact{background:linear-gradient(135deg,#ffe9e2,#fff4dc);border-radius:22px;padding:14px;animation:pop .35s ease-out backwards}
+.impact .t{color:#9c4a12;font-weight:700;font-size:14px;margin:0 4px 2px}
+.impact div{background:#fffc;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;font-weight:700;color:#7a3a0e;margin-top:8px}
+.impact div span{font-size:24px}
+.react{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;animation:pop .35s ease-out backwards}
+.react button{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:10px 4px;font-size:13px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:72px}
+.react button span{font-size:26px}
+.react button[aria-pressed=true]{border-color:var(--a);background:var(--al);color:var(--a)}
+.react button:disabled{cursor:default}
+.src{font-size:12px;color:var(--sub);text-align:center;margin:0}
+.src a,.ans a,.pop a{color:var(--s);font-weight:700}
+.ans{align-self:flex-start;max-width:92%;background:#fff;border-radius:18px;padding:12px 16px;font-size:15px;animation:pop .35s ease-out backwards}
+.calc{background:linear-gradient(135deg,#e3f7f1,#e9f2ff);border-radius:22px;padding:16px;animation:pop .35s ease-out backwards}
+.calc .t{color:#0b7b6c;font-weight:800;margin:0}
+.calc .s{font-size:13px;color:var(--sub);margin:2px 0 8px}
+.calc .chips{margin:8px 0 12px}
+.res{background:#fff;border-radius:16px;text-align:center;padding:14px;color:#0b7b6c;font-weight:700}
+.res b{display:block;font-size:32px;line-height:1.25;color:#0a6a5d}
+.ex{background:#fff;border-radius:22px;padding:16px;box-shadow:0 6px 18px #1f2a5c10;animation:pop .35s ease-out backwards}
+.ex h3{margin:0;font-size:17px}
+.ex .s{font-size:13px;color:var(--sub);margin:2px 0 12px}
+.opt{display:block;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:16px;padding:12px 16px;margin-top:8px;font-size:15px;font-weight:500;background:#fff;min-height:48px}
+.opt.ok{border-color:var(--ok);background:#e6f8f1;color:#0a6a4a;font-weight:700}
+.opt.ng{border-color:var(--a);background:var(--al);color:var(--a)}
+.fb{margin-top:12px;padding:12px 14px;border-radius:14px;font-size:14px}
+.fb.ok{background:#e6f8f1;color:#0a6a4a}.fb.ng{background:var(--al);color:#b3343a}
+.ex textarea{width:100%;min-height:84px;margin-top:8px;border-radius:14px;border:1.5px solid var(--line);padding:10px 12px;font:inherit;font-size:16px;resize:vertical;color:var(--ink)}
+.acts{display:grid;gap:8px;margin-top:12px}
+.small{font-size:12px;color:var(--sub);margin:6px 0 0}
+.next{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#fff;border-radius:18px;padding:14px 16px;font-weight:700;text-align:left;width:100%;animation:pop .35s ease-out backwards}
+.next span{color:var(--a);flex:none}
+/* page head */
+.ph{padding:calc(env(safe-area-inset-top) + 20px) 20px 6px}
+.ph h1{margin:0;font-size:26px}
+.ph p{margin:0;color:var(--sub);font-size:13px}
+.wrap{padding:10px 16px calc(env(safe-area-inset-bottom) + 100px);display:grid;gap:12px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:4px 16px 6px;scrollbar-width:none}
+.cats .chip{flex:none}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 8px 22px #1f2a5c12}
+.tag{display:inline-block;font-size:12px;font-weight:700;color:#fff;border-radius:999px;padding:2px 10px}
+.c-edu{background:var(--edu)}.c-money{background:var(--money)}.c-life{background:var(--life)}.c-vote{background:var(--vote)}
+.card h3{margin:10px 0 2px;font-size:21px;line-height:1.4}
+.card .poll{font-size:14px;color:var(--sub);margin:8px 0}
+.card .chips .chip{min-height:36px;font-size:13px;padding:4px 14px}
+.card .go{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:12px;padding-top:12px;border-top:1px solid var(--line);color:var(--a);font-weight:700;font-size:15px;min-height:44px}
+.card.done .go{color:var(--ok)}
+.card .sv2{color:var(--sub);font-size:13px;font-weight:700}
+.card .sv2[aria-pressed=true]{color:var(--p)}
+.tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#fffffff2;backdrop-filter:blur(10px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom);z-index:9}
+.tabs button{min-height:58px;font-size:11px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.tabs svg{width:22px;height:22px}
+.tabs button[aria-current=page]{color:var(--a)}
+/* quiz & vote */
+.qz{background:#fff;border-radius:24px;padding:20px;box-shadow:0 8px 22px #1f2a5c12}
+.prog{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);font-weight:700}
+.bar{height:8px;border-radius:999px;background:#eef1f6;margin:8px 0 16px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--p);border-radius:999px;transition:width .3s}
+.qz h2{font-size:22px;line-height:1.5;margin:0 0 18px}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ox button{min-height:96px;border-radius:20px;border:2px solid var(--line);font-size:44px;font-weight:800;background:#fff}
+.ox .o{color:var(--a)}.ox .x{color:var(--s)}
+.ox button.pick{background:var(--al)}
+.ox button:disabled{cursor:default}
+.vo{display:grid;gap:8px}
+.vo button{min-height:50px;border-radius:16px;border:1.5px solid var(--line);background:#fff;text-align:left;padding:10px 16px;font-size:15px;font-weight:500}
+.vo button[aria-pressed=true]{border-color:var(--a);background:var(--al);color:var(--a);font-weight:700}
+.score{font-size:56px;font-weight:800;color:var(--p);text-align:center;line-height:1.1;margin:6px 0}
+.score small{font-size:20px;color:var(--ink)}
+.axis{margin:14px 0}
+.axis .ends{display:flex;justify-content:space-between;font-size:13px;font-weight:700}
+.axis .line{position:relative;height:12px;border-radius:999px;background:linear-gradient(90deg,#ffe3cf,#eef1f6 50%,#d8f3ec);margin-top:6px}
+.axis .dot{position:absolute;top:50%;width:24px;height:24px;border-radius:50%;background:var(--a);border:3px solid #fff;box-shadow:0 2px 8px #0003;transform:translate(-50%,-50%)}
+.disc{font-size:12px;color:var(--sub);background:#f6f7fb;border-radius:12px;padding:10px 12px}
+/* calendar */
+.mon{display:flex;align-items:center;justify-content:space-between}
+.mon b{font-size:18px}
+.mon button{min-width:44px;min-height:44px;font-size:22px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;gap:2px;margin-top:6px}
+.grid .w{font-size:12px;color:var(--sub);padding:4px 0}
+.grid .d{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:14px;border-radius:12px;position:relative}
+.grid .d.ev{font-weight:800;background:var(--top)}
+.grid .d.ev i{width:6px;height:6px;border-radius:50%;margin-top:2px}
+.grid .d.today{outline:2px solid var(--a)}
+.ev-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line);min-height:56px}
+.ev-row:first-of-type{border-top:0}
+.ev-row .dt{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#fff;font-size:14px;line-height:1.1}
+.ev-row b{display:block;font-size:15px}
+.ev-row small{color:var(--sub);font-size:12px}
+/* dict */
+.term-row{display:block;width:100%;text-align:left;padding:12px 0;border-top:1px solid var(--line)}
+.term-row:first-child{border-top:0}
+.term-row b{color:var(--p)}
+.term-row span{display:block;font-size:14px;color:var(--sub)}
+/* mypage */
+.mphd{background:linear-gradient(90deg,var(--p),var(--s));color:#fff;border-radius:22px;padding:18px}
+.mphd h1{margin:0;font-size:24px}
+.mphd p{margin:2px 0 0;font-size:13px;opacity:.9}
+.box{background:#fff;border-radius:22px;padding:16px;box-shadow:0 6px 18px #1f2a5c0d}
+.box h3{margin:0 0 4px;font-size:15px}
+.cnt{font-size:40px;font-weight:800;color:var(--p);line-height:1.2}
+.cnt small{font-size:16px;color:var(--ink);margin-left:4px}
+.li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:14px;width:100%;text-align:left}
+.badge{flex:none;font-size:11px;font-weight:700;color:var(--ok);background:#e6f8f1;border-radius:999px;padding:2px 10px}
+.mine{font-size:13px;color:var(--sub);margin:-4px 0 6px;padding-left:10px;border-left:3px solid var(--line)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:12px;color:var(--sub);margin-top:8px}
+.week i{display:grid;place-items:center;width:34px;height:34px;margin:0 auto 4px;border-radius:50%;background:#eef1f6;font-style:normal;color:#b5bccb;font-weight:700}
+.week i.on{background:var(--p);color:#fff}
+.week .today{color:var(--ink);font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{background:var(--top);border-radius:14px;padding:10px 4px;font-size:12px;color:var(--sub)}
+.stats b{display:block;font-size:22px;color:var(--ink)}
+.reset{font-size:13px;color:var(--sub);text-decoration:underline;min-height:44px}
+.ov{position:fixed;inset:0;background:#1f2a5c66;display:grid;place-items:center;padding:24px;z-index:20;animation:in .2s}
+.pop{background:#fff;border-radius:24px;padding:22px;width:100%;max-width:400px;max-height:85dvh;overflow:auto}
+.pop h3{margin:0;color:var(--p);font-size:22px}
+.pop .yomi{color:#9a9aa8;font-size:13px;margin:0 0 10px}
+.more{display:block;margin:12px 0 0;color:var(--p);font-weight:700;font-size:14px;min-height:36px;text-align:left}
+.morebox{background:#0fb5a014;border-radius:14px;padding:12px;font-size:14px;color:#4d546f;margin-top:6px}
+.morebox b{display:block;color:var(--p);font-size:13px}
+.pop .btn{margin-top:16px}
+.toast{width:max-content;max-width:90%;text-align:center;position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 86px);transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;z-index:30;animation:pop .25s}
+
+.ii{display:inline-grid;place-items:center;vertical-align:-.18em;margin-right:.35em}
+.ii svg{width:1.1em;height:1.1em}
+.ii.y{color:#e0a100}.ii.ok{color:var(--ok)}.ii.ng{color:var(--a)}.ii.b{color:var(--s)}.ii.g{color:var(--p)}.ii.r{color:var(--a)}
+.impact div span.ico{flex:none;width:40px;height:40px;border-radius:12px;background:#fff;display:grid;place-items:center;color:#e8590c;box-shadow:0 2px 6px #e8590c1f}
+.impact div span.ico svg{width:22px;height:22px}
+.react .rc{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;margin-bottom:2px}
+.react .rc svg{width:24px;height:24px}
+.react .r-ok .rc{background:#e6f8f1;color:var(--ok)}.react .r-more .rc{background:#e7f2fc;color:var(--s)}.react .r-hard .rc{background:var(--al);color:var(--a)}
+.card .sv2{display:inline-flex;align-items:center}
+
+/* app feel */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;scrollbar-width:none}
+::-webkit-scrollbar{display:none}
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+img{-webkit-user-drag:none}
+button{transition:transform .16s cubic-bezier(.3,.7,.4,1),background-color .16s,filter .16s}
+button:active:not(:disabled){transform:scale(.95)}
+.btn:active:not(:disabled){transform:scale(.97);filter:brightness(.93)}
+.tabs button:active:not(:disabled),.card .go:active:not(:disabled),.li:active:not(:disabled),.ev-row:active:not(:disabled),.term-row:active:not(:disabled),.link:active,.reset:active{transform:none;opacity:.55}
+.tabs svg{transition:transform .16s}.tabs button:active svg{transform:scale(.85)}
+/* screen transitions */
+#app[data-anim=push]>:not(.tabs){background-color:var(--bg);box-shadow:-8px 0 24px #1f2a5c1a;animation:push .38s cubic-bezier(.2,.85,.25,1)}
+#app[data-anim=push]>:not(.tabs):not(.hd){position:relative;z-index:2}
+#app[data-anim=push]>.hd{z-index:6}
+#app[data-anim=push]>.scr.lock{background-color:transparent}
+#app[data-anim=pop]>:not(.tabs){animation:popb .38s cubic-bezier(.2,.85,.25,1)}
+#app[data-anim=fade]>:not(.tabs){animation:fade .16s ease-out}
+@keyframes push{from{transform:translateX(100%)}}
+@keyframes popb{from{transform:translateX(-28%)}}
+@keyframes fade{from{opacity:0}}
+.ghost{position:fixed;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:1}
+.ghost>div{background:var(--bg);min-height:100%}
+.ghost.push>div{animation:gpush .38s cubic-bezier(.2,.85,.25,1) forwards}
+.ghost.pop{z-index:8}.ghost.pop>div{box-shadow:-8px 0 24px #1f2a5c1a;animation:gpop .38s cubic-bezier(.2,.85,.25,1) forwards}
+@keyframes gpush{to{transform:translate(-28%,var(--gy));filter:brightness(.92)}}
+@keyframes gpop{to{transform:translate(100%,var(--gy))}}
+/* typing */
+.chat>[hidden]{display:none!important}
+.typing{display:flex;gap:5px;padding:16px 18px}
+.typing i{width:8px;height:8px;border-radius:50%;background:#aab2c5;animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{transform:none;opacity:.45}30%{transform:translateY(-4px);opacity:1}}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-16px;width:8px;height:12px;border-radius:2px}
+.lvc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border-radius:22px;padding:16px;box-shadow:0 8px 22px #1f2a5c12}
+.lvc .em{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;flex:none;color:#fff;font-weight:800;font-size:13px;letter-spacing:-1px}
+.lvc .em svg{width:26px;height:26px}
+.lvc .tx{flex:1}.lvc .tx b{display:block;font-size:18px}.lvc .tx small{display:block;color:var(--sub);font-size:12px;line-height:1.5}
+.lvc .bd{flex:none;text-align:right;font-size:11px;color:var(--sub);line-height:1.3}.lvc .bd b{font-size:20px;color:var(--ink)}
+.lvc .bd svg{width:20px;height:20px}
+.lvc,.lvc:disabled{color:var(--ink)}
+.lvc.lock{opacity:.65;background:#eceef3;box-shadow:none}.lvc.lock .em{filter:grayscale(.6)}
+.from{display:flex;align-items:center;gap:6px;font-size:12px;color:#845ef7;font-weight:700;margin:-6px 0 8px}.from svg{width:15px;height:15px;flex:none}
+.sw{width:50px;height:30px;border-radius:999px;background:#d5d9e2;position:relative;flex:none;transition:background .2s}
+.sw::after{content:'';position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0003;transition:transform .2s}
+[aria-checked=true] .sw{background:var(--ok)}[aria-checked=true] .sw::after{transform:translateX(20px)}
+#snow{position:fixed;top:0;height:100vh;pointer-events:none;z-index:1}
+#app.wint{background:linear-gradient(180deg,#d6e4f5 0,#e8eef7 700px,var(--bg) 1500px)}
+#app.wint .card,#app.wint .cats{position:relative;z-index:2}
+.ph.winter{background:linear-gradient(165deg,#16285e 0%,#2f5ea8 55%,#7fb6e6 100%);color:#fff;border-radius:0 0 30px 30px;padding-bottom:26px;margin-bottom:10px;position:relative;overflow:hidden}
+.ph.winter p{color:#d6e6ff}
+.ph.winter .greet{margin-top:8px;display:inline-block;background:#ffffff26;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;color:#fff}
+.ph.winter::after{content:'';position:absolute;left:-15%;right:-15%;bottom:-38px;height:60px;background:#ffffff30;border-radius:50%}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<canvas id="snow" hidden aria-hidden="true"></canvas>
+<div id="layer"></div>
+<script>
+{
+const KEY='polimo-web-v1';
+const BASE={name:'',home:null,hours:null,schol:null,arts:{},explained:[],saved:[],days:[],qz:{lv:null,qs:[],i:0,ans:[],best:{}},season:true,vote:{i:0,ans:[],done:false},cat:'all',month:10,poll:{}};
+const EMPTY_ART={r:null,picks:[],c:null,ex:null,wrong:[],words:''};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+if(S.art){S.arts=S.arts||{};S.arts.a02=S.art;delete S.art}
+if(Array.isArray(S.explained))S.explained=S.explained.map(x=>x==='minwage'?'a02':x);
+if(S.saved===true)S.saved=['a02'];if(S.saved===false)S.saved=[];
+if(S.quiz){S.qz={lv:null,qs:[],i:0,ans:[],best:{}};delete S.quiz}
+S=Object.assign(structuredClone(BASE),S);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>n.toLocaleString('ja-JP');
+const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const today=()=>dkey(new Date());
+if(!S.days.includes(today())){S.days.push(today());S.days=S.days.slice(-60);save()}
+const art=id=>(S.arts[id]=Object.assign(structuredClone(EMPTY_ART),S.arts[id]||{}));
+
+const HOMES=[['alone','一人暮らし'],['home','実家'],['soon','これから一人暮らし']];
+const HOURS=[[0,'していない'],[5,'週5時間まで'],[12,'週12時間くらい'],[20,'週20時間くらい'],[30,'週30時間以上']];
+const SCHOL=[['yes','借りてる'],['no','借りてない'],['maybe','検討中']];
+const CAT={edu:['教育','grad'],money:['お金','yen'],life:['暮らし','home'],vote:['選挙','vote']};
+const monthly=h=>Math.round(h*50*4.3/10)*10;
+const man=n=>(n/10000).toFixed(1).replace(/\.0$/,'');
+function money(){
+  const h=S.hours??0, rent=(S.home==='alone'||S.home==='soon')?36000:0, sc=S.schol==='yes'?24000:0, m=monthly(h);
+  return {total:m*12+rent+sc,rows:[
+    ['バイト（最低賃金）',h?`月 +${yen(m)}円`:'バイトしていないので対象外',!h],
+    ['家賃補助',rent?'年 +3.6万円':'実家暮らしなので今は対象外',!rent],
+    ['奨学金の返済',sc?'返済が年 2.4万円軽く':S.schol==='maybe'?'借りるなら返済が年 2.4万円軽く':'借りていないので対象外',!sc]]};
+}
+
+const U={mext:'https://www.mext.go.jp/kyufu/',mhlw:'https://www.mhlw.go.jp/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/',mlit:'https://www.mlit.go.jp/',soumu:'https://www.soumu.go.jp/senkyo/',nta:'https://www.nta.go.jp/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/invoice.htm',cao:'https://www.cao.go.jp/',soumu2:'https://www.soumu.go.jp/',jasso:'https://www.jasso.go.jp/shogakukin/',egov:'https://public-comment.e-gov.go.jp/'};
+const ARTS=[
+ {id:'a01',cat:'edu',title:'授業料、安くなるかも！？',poll:['あなたの家は対象になりそう？','なりそう','微妙','わからない'],b:['文科省が授業料の減免を広げるか検討中','対象は修学支援制度。年収の目安が上がるかも'],imp:[['grad','学費が下がる可能性'],['yen','バイト代の稼ぎ方にも影響']],src:['文部科学省',U.mext],term:'修学支援制度',
+  why:'年収の目安が上がると、これまで対象外だった中間所得層も対象になる可能性があるから。',op:'一方で、対象を広げると必要な予算が増えるため、財源をどうするかの議論もあるよ。',hard:'お金の事情で大学をあきらめる人を減らすために、国が学費を手伝う範囲を広げるか考えているところ。今は対象外の家も、手伝ってもらえるようになるかも。',
+  ex:['国が、授業料を減らす支援の対象を広げるか検討している','大学の授業料が、来年から全員無料になる','授業料は大学が自由に決めるので、国は関係ない'],ok:0,
+  calc:{as:'授業料が年10万円軽くなると仮定',q:'大学はあと何年？',def:()=> '2',o:[['1','1年','卒業までに','約10万円','軽くなる目安'],['2','2年','卒業までに','約20万円','軽くなる目安'],['3','3年','卒業までに','約30万円','軽くなる目安'],['4','4年','卒業までに','約40万円','軽くなる目安']]}},
+ {id:'a02',cat:'money',title:'最低賃金、また上がる？',poll:['今のバイト時給、満足してる？','満足','もう少し','全然'],b:['最低賃金の引き上げが議論されてるよ','上がると、時給アップのチャンス'],imp:[['clock','バイトの時給が上がるかも'],['store','お店の人件費は増える']],src:['厚生労働省',U.mhlw],term:'最低賃金',
+  why:'最低賃金が上がると、法律上その金額より低い時給では雇えなくなるから。今の時給が下限に近い人ほど、上がりやすいよ。',op:'お店側の人件費が増えるため、シフトが減る可能性を心配する声もあるよ。',hard:'バイトの時給には「これより安くしちゃダメ」という下限がある。その下限を上げようという話。下限が上がると、その近くの時給で働く人の時給も上がりやすい。',
+  ex:['全員のバイト代が必ず50円上がると決まった','国が決める時給の下限が、上がる方向で話し合われている','最低賃金は、お店がそれぞれ自由に決める'],ok:1,
+  calc:{as:'時給が50円上がると仮定',q:'1週間で合計どれくらいバイトしてる？',def:()=>String(S.hours||12),o:HOURS.slice(1).map(([k,l])=>[String(k),l,'ひと月で',`約${yen(monthly(k))}円`,'増える目安'])}},
+ {id:'a03',cat:'life',title:'家賃の補助、若者向けに拡大？',poll:['一人暮らし、してる？','してる','実家','予定あり'],b:['若者の住まいを支える補助の拡大が検討されているよ','対象や金額はこれから決まる段階'],imp:[['home','家賃の負担が軽くなるかも'],['key','住む場所の選択肢が増える']],src:['国土交通省',U.mlit],
+  why:'家賃は毎月かかる固定費なので、補助があると負担が長く軽くなるから。',op:'対象や金額が限られると、使えない人も出るという指摘もあるよ。',hard:'一人暮らしの若者の家賃を、国が少し手伝う仕組みを広げるか考え中。いくら・誰が対象かは、まだ決まっていない。',
+  ex:['一人暮らしの家賃が全額タダになる','家賃補助は、高齢者だけが使える制度','若者の家賃を支える補助を広げるか検討中。中身はこれから'],ok:2,
+  calc:{as:'家賃補助が月3千円出ると仮定',q:'今の住まいは？',def:()=>S.home||'alone',o:[['alone','一人暮らし','1年で','約3.6万円','浮く目安'],['home','実家','今は対象外かも','—','一人暮らしを始めたら年 約3.6万円'],['soon','これから一人暮らし','始めたら1年で','約3.6万円','浮く目安']]}},
+ {id:'a04',cat:'vote',title:'若者の投票、なぜ少ない？',poll:['前回の選挙、行った？','行った','行ってない','まだ18歳前'],b:['若い世代ほど投票に行く人が少ない傾向があるよ','理由は「よく分からない」が多い'],imp:[['help','分からないから行かない'],['mega','行く人の声が政治に届きやすい']],src:['総務省',U.soumu],term:'期日前投票',
+  why:'投票した人の声は数字として見えやすく、政策づくりで参考にされやすいから。',op:'投票以外にも、署名や意見募集（パブリックコメント）など意見を届ける方法はあるよ。',hard:'選挙に行く若い人が少ないと、政治家は投票に来る世代の声を気にしやすくなる。だから若い人の困りごとが後回しになりやすい。',
+  ex:['若い世代は投票率が低めで、その分、声が政治に届きにくくなりやすい','若者は法律で投票できない','投票してもしなくても、結果には全く関係ない'],ok:0},
+ {id:'a05',cat:'money',title:'インボイス制度、バイトにも関係？',poll:['フリーランスの友達いる？','いる','いない','自分がそう'],b:['インボイス制度で請求書のルールが変わったよ','個人で仕事する人ほど影響が出やすい'],imp:[['receipt','請求書の書き方が変わる'],['wallet','手取りに影響する場合も']],src:['国税庁',U.nta],term:'インボイス制度',
+  why:'取引の相手や金額を記録する仕組みなので、個人で働く人の事務や負担が変わるから。',op:'事務負担が増えるという声と、取引の透明性が高まるという見方があるよ。',hard:'仕事をした人がお客さんに出す「請求書」の書き方のルールが変わった。個人で仕事をする人は、手間や税金の負担が増えることがある。',
+  ex:['バイトの給料に新しくかかる税金','消費税を正しく記録するための請求書のルールで、個人で働く人に影響が出やすい','会社員だけに関係するルール'],ok:1},
+ {id:'a06',cat:'money',title:'ランチ代、物価高で負担？',poll:['1日の食費、気にしてる？','気にしてる','ほどほど','見てない'],b:['物価が上がって、食費の負担が気になる人が多いよ','国は物価対策として、いろんな支援策を検討しているよ'],imp:[['bowl','毎日の食費にじわじわ影響'],['cart','まとめ買い・節約の工夫が必要に']],src:['内閣府',U.cao],
+  why:'食べ物の値段は、原材料費や輸送費が上がると店頭価格に反映されやすいから。',op:'支援策は財源が必要で、効果が出る範囲や期間には意見が分かれるよ。',hard:'いろんな物の値段が上がって、同じお金で買える量が減っている。だから国が、生活費を助ける方法を考えている。',
+  ex:['ランチの値段は国が決めている','物価はもう下がり始めているので心配ない','物価が上がって食費の負担が増えていて、国は支援策を考えている'],ok:2,
+  calc:{as:'外食・コンビニが1回60円上がると仮定',q:'外食やコンビニは週に何回？',def:()=>'5',o:[['3','週3回','ひと月で','約770円','増える目安'],['5','週5回','ひと月で','約1,290円','増える目安'],['7','ほぼ毎日','ひと月で','約1,800円','増える目安']]}},
+ {id:'a07',cat:'life',title:'スマホ代、もっと安くなる？',poll:['スマホ代、月いくら？','〜3千円','〜7千円','それ以上'],b:['携帯料金の競争を促す政策が議論されることがあるよ','プランの選びやすさも課題になってる'],imp:[['phone','毎月の通信費が変わるかも'],['down','プランを比べやすくなる可能性']],src:['総務省',U.soumu2],
+  why:'通信会社どうしの競争が進むと、料金やプランが見直されやすいから。',op:'料金が下がる一方で、設備投資や通信品質への影響を心配する声もあるよ。',hard:'携帯会社どうしがお客さんを取り合うようにすると、料金が下がりやすい。そのためのルールづくりが話し合われることがある。',
+  ex:['携帯会社どうしの競争をうながして、料金を下げやすくする政策が議論されることがある','スマホ代は国がすべて決めている','来月から全員のスマホ代が半額になる'],ok:0,
+  calc:{as:'スマホ代が月1,000円下がると仮定',q:'今のスマホ代は月いくら？',def:()=>'7',o:[['3','〜3千円','すでに安いプランかも','小さめ','大きな変化は少なそう'],['7','〜7千円','1年で','約1.2万円','浮く目安'],['9','それ以上','1年で','1.2万円以上','浮くかも（プランの見直しでもっと）']]}},
+ {id:'a08',cat:'edu',title:'奨学金の返済、軽くなる？',poll:['奨学金、借りてる？','借りてる','借りてない','検討中'],b:['奨学金の返済の負担を軽くする仕組みが議論されているよ','給付型奨学金のように、返さなくていいものもある'],imp:[['card','卒業後の返済の負担が変わるかも'],['calendar','返済の始まりを選べる場合も']],src:['文部科学省',U.mext],term:'給付型奨学金',
+  why:'返済が長く続くと卒業後の生活設計に影響するため、負担を軽くする議論が続いているから。',op:'返済を軽くすると、制度を支える財源との兼ね合いが課題になるよ。',hard:'奨学金には「返すタイプ」と「返さなくていいタイプ」がある。返すタイプの負担を軽くする方法が話し合われている。',
+  ex:['奨学金はすべて返さなくてよくなった','奨学金の返済を軽くする仕組みが議論されている。返さなくていい給付型もある','奨学金は社会人しか借りられない'],ok:1,
+  calc:{as:'奨学金の返済が月2千円軽くなると仮定',q:'奨学金は？',def:()=>S.schol||'yes',o:[['yes','借りてる','1年で','約2.4万円','返済が軽くなる目安'],['no','借りてない','今は対象外','—','借りる予定があれば関係するよ'],['maybe','検討中','借りた場合','約2.4万円','1年で返済が軽くなる目安']]}},
+ {id:'a09',cat:'vote',title:'選挙の日、どう決まる？',poll:['選挙の日、知ってた？','知ってた','知らなかった','気にしてない'],b:['選挙の日は、決まっている場合と、状況で決まる場合があるよ','衆議院は解散があると、予定外のタイミングで選挙になることも'],imp:[['bolt','予定が急に決まることもある'],['vote','期日前投票なら都合に合わせやすい']],src:['総務省',U.soumu],term:'解散',
+  why:'衆議院には任期の途中で選挙をやり直す「解散」があり、日程が前もって決まらないことがあるから。',op:'日程が読みにくいことが、投票しにくさにつながるという指摘もあるよ。',hard:'衆議院は、任期の途中でも「解散」して選挙をやり直すことがある。だから次の選挙の日が急に決まることがある。',
+  ex:['選挙の日は毎年同じ日に決まっている','参議院も解散があるので、選挙が急に決まる','衆議院には解散があるので、選挙の日が前もって決まらないことがある'],ok:2},
+ {id:'a10',cat:'life',title:'学生の交通費、どうなる？',poll:['通学の交通費、気になる？','気になる','定期あり','徒歩・自転車'],b:['通学や移動の費用を支える仕組みが議論されることがあるよ','自治体ごとの制度の違いも大きい'],imp:[['train','通学費の負担が変わるかも'],['pin','住む地域によって差が出る']],src:['国土交通省',U.mlit],
+  why:'交通は自治体や事業者ごとに制度が違うため、国の方針が地域の支援に影響するから。',op:'地域で差が出やすく、財源をどこが負担するかが論点になるよ。',hard:'通学の電車代などを助ける仕組みは、住んでいる市や県によって違う。国の考え方も、その仕組みに影響する。',
+  ex:['通学の交通費の支援は自治体ごとに違い、国の方針も影響する','全国どこでも同じ制度で決まっている','交通費の支援は社会人だけが対象'],ok:0}
+];
+const A=id=>ARTS.find(a=>a.id===id);
+
+const TERMS=[
+['修学支援制度','しゅうがくしえんせいど','お金の事情で進学をあきらめないための、国の「学費サポート」制度。','授業料・入学金の減免と、返さなくてよい給付型奨学金をセットで受けられる国の制度。世帯の収入などの条件があり、大学を通して申し込む。'],
+['最低賃金','さいていちんぎん','これ以下では働かせてはいけない、国が決めた時給の下限。','都道府県ごとに決まり、毎年見直されて例年10月ごろに変わる。アルバイトやパートにも必ず適用され、これより低い時給の約束は無効になる。'],
+['扶養控除','ふようこうじょ','家族を養っている人の税金を軽くする仕組み。','養っている家族がいると、その分だけ税金のかかる所得を減らせる。学生のバイト収入が一定額を超えると親がこの控除を使えなくなり、家計の税金が増えることがある。'],
+['インボイス制度','いんぼいすせいど','消費税の取引を正確に記録するための、請求書のルール。','2023年10月に始まった。決まった形式の請求書（インボイス）がないと、買い手が払った消費税を差し引けない。個人で仕事を受けるフリーランスなどに影響が大きい。'],
+['二院制','にいんせい','衆議院と参議院の2つで話し合って、法律を決める仕組み。','法律は原則として両方の院で可決されると成立する。意見が分かれたときは、予算や首相の指名などで衆議院の判断が優先される。参議院には解散がない。'],
+['解散','かいさん','衆議院議員を任期の途中で全員やめさせて、選挙をやり直すこと。','衆議院の任期は4年だが、内閣が決めると任期の途中でも解散できる。解散の日から40日以内に総選挙が行われる。'],
+['公約','こうやく','選挙の前に「当選したらこれをやります」と約束する政策。','政党や候補者が選挙で示す「やること」の約束。選挙公報や政党のサイトで、いくつかの党の公約を並べて比べることができる。'],
+['予算案','よさんあん','国が1年間にどこへお金を使うかの計画案。','国の1年度（4月〜翌年3月）の使い道の案。内閣が作って国会に出し、衆議院→参議院の順に話し合って決まると「予算」になる。'],
+['消費税','しょうひぜい','買い物やサービスの代金にかかる税金。','税率は10%で、食料品などは8%（軽減税率）。収入に関係なく、買った人が同じ割合で負担する。集めた税は年金・医療・介護・子育てなどに使われる。'],
+['所得税','しょとくぜい','働いて得たお金（所得）にかかる税金。','1年間の所得に応じて国に納める税金。所得が多いほど税率が上がる（累進課税）。バイト代も年間の収入が一定額を超えるとかかる。'],
+['国会','こっかい','法律を作ったり、予算を決めたりする、国の中心の機関。','国民が選挙で選んだ議員でつくる、国の唯一の立法機関。衆議院と参議院があり、法律・予算のほか、内閣総理大臣の指名なども行う。'],
+['内閣','ないかく','国の仕事を実際に進める組織。トップは内閣総理大臣。','内閣総理大臣と国務大臣でつくる。国会が決めた法律や予算にもとづいて、実際に国の仕事を進める。国会に対して責任を負う。'],
+['選挙公報','せんきょこうほう','候補者の主張がまとめられた、選挙前に配られるお知らせ。','候補者や政党の経歴・主張をまとめた公式のお知らせ。選挙ごとに作られ、家に配られるほか、選挙管理委員会のサイトでも読める。'],
+['期日前投票','きじつぜんとうひょう','投票日より前に、先に投票できる仕組み。','投票日に予定がある人が使える。公示・告示日の翌日から投票日の前日まで、市区町村が決めた場所で投票できる。入場券がなくても投票できる。'],
+['給付型奨学金','きゅうふがたしょうがくきん','返さなくてよい奨学金（条件あり）。','日本学生支援機構（JASSO）などが行う。世帯の収入や成績などの条件があり、修学支援制度では授業料の減免とあわせて受けられる。'],
+['パブリックコメント','ぱぶりっくこめんと','国が決めごとを作る前に、国民から意見を集める仕組み。','国や自治体が新しいルールを決める前に案を公開し、誰でも意見を出せる手続き。国の場合、原則30日以上募集され、出た意見への考え方も公表される。']];
+
+const QZ={
+easy:{name:'かんたん',col:'#12b886',d:'まずは基本の10問',q:[
+['選挙権は18歳以上で得られる',true,'2016年から18歳以上になりました。'],
+['参議院には「解散」がある',false,'解散があるのは衆議院だけ。参議院は任期6年で、3年ごとに半数を選び直します。'],
+['内閣総理大臣は、国民が直接選挙で選ぶ',false,'国会議員の中から、国会が指名します。'],
+['衆議院議員に立候補できるのは25歳以上',true,'参議院議員は30歳以上です。'],
+['参議院議員の任期は6年',true,'衆議院議員は4年（解散あり）です。'],
+['国会は、衆議院と参議院の2つでできている',true,'2つの院で話し合う「二院制」です。'],
+['投票は、住んでいる場所に関係なく、どの投票所でもできる',false,'投票できるのは、住んでいる市区町村で決められた投票所です。'],
+['誰に投票したかは、聞かれたら答えなければならない',false,'投票の秘密は憲法で守られていて、答える必要はありません。'],
+['法律を作るのは、内閣の仕事である',false,'法律を作るのは国会です。国会は「国の唯一の立法機関」です。'],
+['消費税の標準の税率は10%である',true,'食料品など一部は8%（軽減税率）です。']]},
+normal:{name:'ふつう',col:'#2e9bde',d:'仕組みを少し知っていれば解ける',q:[
+['法律案は、原則として衆議院と参議院の両方で可決されると成立する',true,'2つの院の両方で可決されるのが原則です。'],
+['期日前投票は、入場券がないと投票できない',false,'入場券がなくても、本人確認ができれば投票できます。'],
+['国の予算は、参議院から先に話し合う',false,'予算は衆議院が先に話し合います（衆議院の予算先議権）。'],
+['最低賃金は、全国どこでも同じ金額である',false,'最低賃金は都道府県ごとに決まっています。'],
+['参議院の選挙は、3年ごとに半数ずつ選び直す',true,'任期6年の議員を、3年ごとに半分ずつ選びます。'],
+['内閣総理大臣は、国会議員の中から選ばれる',true,'憲法で、国会議員の中から国会が指名すると決まっています。'],
+['都道府県知事に立候補できるのは25歳以上',false,'知事は30歳以上です。市区町村長は25歳以上です。'],
+['18歳未満の人も、候補者への投票を呼びかける「選挙運動」ができる',false,'18歳未満の人は選挙運動ができません（SNSでの呼びかけも含む）。ただし、政治について自分の意見を話すことは自由です。'],
+['最高裁判所の裁判官は、衆議院選挙のときに国民審査を受ける',true,'衆議院選挙と同じ日に、辞めさせたい裁判官に×をつける国民審査があります。'],
+['給付型奨学金は、原則として返さなくてよい',true,'条件はありますが、返さなくてよい奨学金です。']]},
+hard:{name:'むずかしい',col:'#f96167',d:'ニュースを見ていても迷う問題',q:[
+['衆議院が解散されたら、40日以内に総選挙を行う',true,'憲法で、解散の日から40日以内に総選挙を行うと決まっています。'],
+['参議院で内閣不信任案が可決されると、内閣は総辞職か衆議院の解散をしなければならない',false,'そうなるのは衆議院で可決されたときだけです。参議院の「問責決議」には、法的な効力はありません。'],
+['憲法改正の発議には、各議院の総議員の3分の2以上の賛成が必要',true,'そのあと国民投票で過半数の賛成が必要です。'],
+['外食にも、消費税の軽減税率8%が使える',false,'外食は10%です。持ち帰りの食品などが8%になります。'],
+['衆議院で可決し参議院で否決された法律案は、衆議院が出席議員の3分の2以上で再び可決すれば成立する',true,'衆議院の優越のひとつです。'],
+['通常国会（常会）の会期は150日である',true,'国会法で150日と決まっています。延長は1回までできます。'],
+['予算について両院の議決が違い、両院協議会でも一致しないときは、衆議院の議決が国会の議決になる',true,'予算・条約の承認・首相の指名で、衆議院の議決が優先されます。'],
+['インボイス制度は、2023年10月に始まった',true,'2023年10月1日から始まりました。'],
+['国務大臣は、全員が国会議員でなければならない',false,'国会議員でなければならないのは過半数です。民間から大臣になる人もいます。'],
+['参議院の選挙区は、すべて1つの都道府県ごとに分かれている',false,'鳥取県と島根県、徳島県と高知県は、2つの県で1つの選挙区（合区）です。']]}};
+const UNLOCK=7;
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const readArts=()=>ARTS.filter(a=>S.arts[a.id]&&S.arts[a.id].r);
+function artQs(){const out=[];readArts().forEach(a=>{const w=shuffle(a.ex.map((x,i)=>i).filter(i=>i!==a.ok))[0];
+  out.push([a.ex[a.ok],true,a.why,a.title]);out.push([a.ex[w],false,'正しくは「'+a.ex[a.ok]+'」。',a.title])});return shuffle(out).slice(0,10)}
+const lvName=k=>k==='arts'?'読んだ記事から':QZ[k].name;
+const bestMax=()=>{const v=Object.values(S.qz.best);return v.length?Math.max(...v):null};
+const VQ=['税金の使い道は、教育よりも医療・福祉を優先すべきだと思う','社会の安定のためには、ある程度個人の自由が制限されても仕方ないと思う','景気を良くするには、まず企業や経済活動を後押しすべきだと思う','個人の生き方や価値観は、なるべく自由に選べる方がよいと思う','子育てや介護など、生活を支える支援はもっと手厚くすべきだと思う'];
+const VO=[['そう思う',2],['ややそう思う',1],['ややそう思わない',-1],['そう思わない',-2],['わからない・どちらでもない',0]];
+const EVENTS=[
+[10,12,'edu','修学支援制度の見直しを検討','対象となる世帯年収の目安をどうするかが話し合われる予定の日（サンプル）。','文部科学省',U.mext],
+[10,15,'edu','奨学金の返済負担を考える会合','返済の負担をどう軽くするかが話し合われる予定の日（サンプル）。','文部科学省',U.mext],
+[10,21,'money','最低賃金の改定額が公表','これから働く時給の下限がどうなるかが発表される日（サンプル）。','厚生労働省',U.mhlw],
+[10,28,'life','若者向け家賃補助の概要を発表','対象や金額の案が示される予定の日（サンプル）。','国土交通省',U.mlit],
+[10,30,'money','物価対策の支援策を発表','食費など生活費への支援策が示される予定の日（サンプル）。','内閣府',U.cao],
+[11,5,'vote','投票のしかたを解説','初めてでも迷わない、投票の流れを紹介する日（サンプル）。','総務省',U.soumu],
+[11,10,'life','携帯料金の見直しを検討','料金プランや競争のあり方が話し合われる予定の日（サンプル）。','総務省',U.soumu2],
+[11,15,'money','インボイス制度の相談窓口の案内','個人で働く人向けの相談窓口が案内される日（サンプル）。','国税庁',U.nta],
+[11,18,'vote','期日前投票のしくみを解説','投票日より前に投票できる仕組みを紹介する日（サンプル）。','総務省',U.soumu],
+[11,22,'edu','奨学金の申込み案内','次年度の奨学金の申込みについて案内が出る日（サンプル）。','日本学生支援機構',U.jasso],
+[11,26,'life','通学費支援の事例を紹介','自治体ごとの通学費の支援例が紹介される日（サンプル）。','国土交通省',U.mlit],
+[11,29,'vote','意見募集（パブリックコメント）が始まる','国が決めごとの案について、国民から意見を集める期間の開始日（サンプル）。','e-Gov',U.egov]];
+
+const IC={grad:'<path d="M22 9.5 12 4.5 2 9.5l10 5z"/><path d="M6 11.5v5c3.5 2.6 8.5 2.6 12 0v-5M22 9.5v5"/>',
+yen:'<path d="M6 3.5l6 8 6-8M12 11.5V21M7.5 13.5h9M7.5 17h9"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+store:'<path d="M4 9.5V20h16V9.5M2.8 9.5 4.5 4h15l1.7 5.5a3 3 0 0 1-5.8.8 3 3 0 0 1-6.8 0 3 3 0 0 1-5.8-.8zM10 20v-5h4v5"/>',
+key:'<circle cx="7.5" cy="15.5" r="4"/><path d="m10.4 12.6 9-9M16.5 6.5l2.5 2.5M14 9l2 2"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4M12 17.5h.01"/>',
+mega:'<path d="M3 10.5v3a1 1 0 0 0 1 1h2.5L12 19V5L6.5 9.5H4a1 1 0 0 0-1 1zM16 9a4 4 0 0 1 0 6M18.8 6.2a8 8 0 0 1 0 11.6"/>',
+receipt:'<path d="M5.5 2.5h13v19l-2.6-1.7-2.6 1.7-2.6-1.7-2.6 1.7-2.6-1.7z"/><path d="M9 7.5h6M9 11h6M9 14.5h3.5"/>',
+wallet:'<path d="M19 7V5.5A1.5 1.5 0 0 0 17.5 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1H5"/><path d="M16 13.5h.01"/>',
+bowl:'<path d="M3 11h18a9 9 0 0 1-18 0zM8 4.5c0 1.5 1 1.5 1 3M12 3.5c0 1.5 1 1.5 1 3M16 4.5c0 1.5 1 1.5 1 3"/>',
+cart:'<circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/><path d="M2.5 3.5h3l2.4 11.5h11.4L21.5 7.5H6.3"/>',
+phone:'<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18h2"/>',
+down:'<path d="M3 7l6.5 6.5 4-4L21 17M21 11v6h-6"/>',
+card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
+bolt:'<path d="M13 2.5 4.5 13.5h7l-1 8 8.5-11h-7z"/>',
+train:'<rect x="5" y="3" width="14" height="14" rx="3.5"/><path d="M5 10.5h14M8.5 21l1.5-4M15.5 21 14 17M9 13.8h.01M15 13.8h.01"/>',
+pin:'<path d="M12 21.5s-7-6.3-7-11.5a7 7 0 0 1 14 0c0 5.2-7 11.5-7 11.5z"/><circle cx="12" cy="10" r="2.6"/>',
+checkc:'<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16.2 9"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.5-4.5"/>',
+face:'<circle cx="12" cy="12" r="9"/><path d="M8.5 16.2c1-.9 2.2-1.3 3.5-1.3s2.5.4 3.5 1.3M8 8.5l2 1.5-2 1.5M16 8.5l-2 1.5 2 1.5"/>',
+bulb:'<path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.5 1 1.2 1 2.2h5.6c0-1 .4-1.7 1-2.2A6.5 6.5 0 0 0 12 2.5z"/>',
+link:'<path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1"/>',
+swap:'<path d="M7 3.5 3 7.5l4 4M3 7.5h14M17 20.5l4-4-4-4M21 16.5H7"/>',
+bookmark:'<path d="M6 3.5h12v17.5l-6-4.2-6 4.2z"/>',
+book:'<path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/><path d="M8 7.5h8"/>',
+pen:'<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 7.5l2 2"/>',
+check:'<path d="M20 6.5 9 17.5l-5-5"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>',
+lock:'<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
+coins:'<circle cx="9" cy="9" r="6"/><path d="M15.5 9.3A6 6 0 1 1 9.3 15.5M9 6.5v5M7 8.5h4"/>',
+home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',calendar:'<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',quiz:'<circle cx="12" cy="12" r="9"/><path d="M9.3 9a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.4-2.7 4M12 17.5h.01"/>',vote:'<path d="M5 13h14v8H5zM8 13V5h8v8M10.5 8.5l1.2 1.2 2.3-2.4"/>',mypage:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',back:'<path d="m15 18-6-6 6-6"/>'};
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`;
+const ii=(k,c='')=>`<span class="ii ${c}">${svg(k)}</span>`;
+const TABS=[['home','ホーム'],['calendar','カレンダー'],['quiz','クイズ'],['vote','診断'],['mypage','マイページ']];
+const tabs=cur=>`<nav class="tabs">${TABS.map(([k,l])=>`<button data-go="${k}" ${cur===k?'aria-current="page"':''}>${svg(k)}${l}</button>`).join('')}</nav>`;
+const go=v=>{if(location.hash.slice(1)===v)render();else location.hash=v};
+const view=()=>(location.hash||'').slice(1)||(S.home?'home':'start');
+
+const TABV=['home','calendar','quiz','vote','mypage'];
+const LV={start:0,about:1,money:2,notice:3,dict:11};
+const lvl=v=>TABV.includes(v)?10:/^a\d\d$/.test(v)?11:(LV[v]??0);
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let curView=null,lastTab='home',shown=0,seqGen=0,skipAnim=false;const scrollMem={};
+function ghost(dir){
+  const app=$('#app'),r=app.getBoundingClientRect(),g=document.createElement('div');
+  g.className='ghost '+dir;g.style.left=r.left+'px';g.style.width=r.width+'px';
+  const inner=document.createElement('div');inner.style.setProperty('--gy',-window.scrollY+'px');inner.style.transform=`translateY(${-window.scrollY}px)`;
+  [...app.children].forEach(c=>{if(!c.classList.contains('tabs')){const k=c.cloneNode(true);if(k.classList.contains('hd'))k.style.position='relative';inner.append(k)}});
+  g.append(inner);document.body.append(g);setTimeout(()=>g.remove(),420);
+}
+const isWinter=()=>S.season!==false&&[11,0,1].includes(new Date().getMonth());
+let snowRAF=null,flakes=[];
+function snow(on){
+  const c=$('#snow'); if(!on||REDUCED){c.hidden=true;cancelAnimationFrame(snowRAF);snowRAF=null;return}
+  c.hidden=false; if(snowRAF) return;
+  const ctx=c.getContext('2d'), dpr=devicePixelRatio||1;
+  const fit=()=>{const r=$('#app').getBoundingClientRect();c.style.left=r.left+'px';c.style.width=r.width+'px';c.style.height=innerHeight+'px';c.width=r.width*dpr;c.height=Math.round(innerHeight*dpr);ctx.setTransform(dpr,0,0,dpr,0,0)};
+  fit(); if(!c.dataset.fit){addEventListener('resize',fit);c.dataset.fit=1}
+  if(!flakes.length) flakes=Array.from({length:70},()=>({x:Math.random(),y:Math.random()*innerHeight,r:1.6+Math.random()*3,s:.35+Math.random()*.9,p:Math.random()*6.28,w:.008+Math.random()*.02}));
+  const loop=()=>{if(c.height!==Math.round(innerHeight*dpr))fit();const w=c.width/dpr,h=innerHeight;ctx.clearRect(0,0,w,h);ctx.shadowColor='rgba(60,100,170,.35)';ctx.shadowBlur=3;
+    for(const f of flakes){f.y+=f.s*(f.r/2.2);f.p+=f.w;if(f.y>h+6){f.y=-6;f.x=Math.random()}
+      ctx.beginPath();ctx.arc(f.x*w+Math.sin(f.p)*14,f.y,f.r,0,6.283);ctx.fillStyle=`rgba(255,255,255,${.6+f.r/10})`;ctx.fill()}
+    snowRAF=requestAnimationFrame(loop)};
+  loop();
+}
+function render(){
+  const v=view(), changed=v!==curView, prev=curView;
+  const dir=!changed||!prev||REDUCED||skipAnim?'':lvl(v)>lvl(prev)?'push':lvl(v)<lvl(prev)?'pop':'fade';
+  skipAnim=false;
+  if(changed&&prev) scrollMem[prev]=window.scrollY;
+  if(dir==='push'||dir==='pop') ghost(dir);
+  curView=v; if(TABV.includes(v)) lastTab=v;
+  $('#app').dataset.anim=dir;
+  if(dir)setTimeout(()=>{const ap=$('#app');if(ap.dataset.anim===dir)ap.dataset.anim=''},450);
+  if(draw(v)===false) return;
+  if(changed){window.scrollTo(0,TABV.includes(v)&&dir!=='push'?(scrollMem[v]||0):0);}
+  reveal(changed); countUp();
+  const w=v==='home'&&isWinter(); $('#app').classList.toggle('wint',w); snow(w);
+}
+function draw(v){
+  const app=$('#app'); clearInterval(clockT);
+  if(v==='start') app.innerHTML=`<section class="scr"><div class="hero"><img src="icon.png" alt=""><p class="logo">Polimo</p><h1>あなたのお金と、<br>政治のつながり。</h1><p>1日1分、ゲーム感覚で。</p></div><div class="foot"><button class="btn" data-go="about">はじめる</button></div></section>`;
+  else if(v==='about'){
+    const ch=(list,key)=>`<div class="chips">${list.map(([k,l])=>`<button class="chip" data-set="${key}" data-v="${k}" aria-pressed="${S[key]===k}">${l}</button>`).join('')}</div>`;
+    app.innerHTML=`<section class="scr"><h1>あなたのことを<br>少しだけ教えて</h1><p class="lead">答えに合わせて、あなたに関係する話を先に見せます。あとから変えられます。</p>
+    <p class="q">呼び名（ニックネーム・なくてもOK）</p><input class="field" id="nm" maxlength="12" placeholder="例：れん" value="${esc(S.name)}" autocomplete="off">
+    <p class="q">今の住まいは？</p>${ch(HOMES,'home')}<p class="q">バイトは1週間で合計どれくらい？</p>${ch(HOURS,'hours')}<p class="q">奨学金は？</p>${ch(SCHOL,'schol')}
+    <div class="foot"><button class="btn" id="next" ${S.home&&S.hours!==null&&S.schol?'':'disabled'}>次へ</button><button class="link" id="skip">スキップ</button></div></section>`;
+  }
+  else if(v==='money'){
+    const M=money();
+    app.innerHTML=`<section class="scr"><h1>あなたに関係しそうな<br>お金の話が見つかりました</h1><div class="big"><div class="lab">1年あたりの目安</div><div class="total"><small>年</small>約<span data-count="${M.total}" data-fmt="man">${man(M.total)}</span>万円</div>
+    <div class="rows">${M.rows.map(r=>`<div class="row ${r[2]?'off':''}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div><p class="note">※記事の試算をもとにした目安です。実際の制度内容は未定です。</p></div>
+    <p class="lead" style="margin-top:16px">このあと、あなたに関係する話から順番に届きます。</p><div class="foot"><button class="btn" data-go="notice">はじめる</button></div></section>`;
+  }
+  else if(v==='notice'){
+    app.innerHTML=`<section class="scr lock"><div class="date" id="ld"></div><div class="clock" id="lc"></div><div class="cap">翌朝の通知のイメージ</div>
+    <button class="notif" data-go="a02"><div class="top"><img src="icon.png" alt="">Polimo・1分ニュース<span>いま</span></div><b>バイトの時給、来月変わるかも？</b><p>あなたの手取りに関わる話。30秒で分かるよ</p></button>
+    <div class="hint">↑ 通知をタップしてみよう</div><div class="foot"><button class="link" data-go="home">通知を見ずにホームへ</button></div></section>`;
+    tick();
+  }
+  else if(v==='home') renderHome();
+  else if(/^a\d\d$/.test(v)&&A(v)) renderArticle(v);
+  else if(v==='calendar') renderCal();
+  else if(v==='quiz') renderQuiz();
+  else if(v==='vote') renderVote();
+  else if(v==='dict') renderDict();
+  else if(v==='mypage') renderMy();
+  else {go('start');return false}
+}
+function follow(el){const r=el.getBoundingClientRect();if(r.bottom>innerHeight-24)window.scrollBy({top:r.bottom-innerHeight+48,behavior:REDUCED?'auto':'smooth'})}
+function reveal(entered){
+  const body=document.querySelector('.chat'); if(!body) return;
+  const items=[...body.children], st=art(curView);
+  const start=entered?(st.r?items.length:0):shown;
+  shown=items.length; const gen=++seqGen, todo=items.slice(start);
+  if(!todo.length||REDUCED) return;
+  todo.forEach(el=>el.hidden=true);
+  let i=0;
+  const step=()=>{
+    if(gen!==seqGen||i>=todo.length) return;
+    const el=todo[i++], bot=el.matches('.bub:not(.me),.ans');
+    const show=()=>{if(gen!==seqGen)return;el.hidden=false;follow(el);setTimeout(step,bot?420:280)};
+    if(bot){const t=document.createElement('div');t.className='bub typing';t.setAttribute('aria-label','入力中');t.innerHTML='<i></i><i></i><i></i>';el.before(t);follow(t);setTimeout(()=>{t.remove();show()},Math.min(900,420+el.textContent.length*8))}
+    else show();
+  };
+  step();
+}
+function countUp(){
+  document.querySelectorAll('[data-count]').forEach(el=>{
+    const to=Number(el.dataset.count), man=el.dataset.fmt==='man', fin=man?(to/10000).toFixed(1).replace(/\.0$/,''):String(to);
+    if(REDUCED||!to){el.textContent=fin;return}
+    const t0=performance.now(), dur=man?1200:700;
+    const f=t=>{const k=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-k,3), x=to*e;
+      el.textContent=k<1?(man?(x/10000).toFixed(1):String(Math.round(x))):fin; if(k<1&&el.isConnected)requestAnimationFrame(f)};
+    el.textContent=man?'0.0':'0'; requestAnimationFrame(f);
+  });
+}
+function confetti(n=70){
+  if(REDUCED) return; try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}
+  const box=document.createElement('div');box.className='confetti';document.body.append(box);
+  const C=['#0fb5a0','#2e9bde','#f96167','#ffc53d','#845ef7'];
+  for(let i=0;i<n;i++){const c=document.createElement('i');c.style.left=Math.random()*100+'%';c.style.background=C[i%C.length];
+    if(i%3===0){c.style.borderRadius='50%';c.style.height='8px'}box.append(c);
+    const dx=(Math.random()-.5)*160, rot=(Math.random()*720-360);
+    c.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:`translate(${dx}px,${innerHeight+40}px) rotate(${rot}deg)`,opacity:.9}],{duration:1500+Math.random()*1200,delay:Math.random()*250,easing:'cubic-bezier(.25,.6,.45,1)',fill:'forwards'})}
+  setTimeout(()=>box.remove(),3200);
+}
+let clockT;
+function tick(){const f=()=>{const c=$('#lc');if(!c){clearInterval(clockT);return}const d=new Date();c.textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');$('#ld').textContent=`${d.getMonth()+1}月${d.getDate()}日 ${'日月火水木金土'[d.getDay()]}曜日`};f();clockT=setInterval(f,1000)}
+
+/* home */
+function rel(a){ // order: articles related to the user's answers first
+  const r={a02:S.hours?3:0,a03:S.home!=='home'?2:0,a08:S.schol!=='no'?2:0,a01:1};return r[a.id]||0;
+}
+function renderHome(){
+  const d=new Date(); const list=ARTS.filter(a=>S.cat==='all'||a.cat===S.cat).slice().sort((x,y)=>rel(y)-rel(x));
+  const cats=[['all','すべて'],...Object.entries(CAT).map(([k,v])=>[k,v[0]])];
+  const W=isWinter(), left=Math.ceil((new Date(d.getFullYear(),11,31)-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  $('#app').innerHTML=`<header class="ph ${W?'winter':''}"><p>${d.getMonth()+1}月${d.getDate()}日・あなたに関係する順（記事はサンプル）</p><h1>${S.name?esc(S.name)+'さんの':''}きょうの1分</h1>${W?`<p class="greet">${d.getMonth()===11&&left>0?`今年もあと${left}日。寒い日も1分だけ`:'寒い日も、1分だけ政治の話'}</p>`:''}</header>
+  <div class="cats">${cats.map(([k,l])=>`<button class="chip" data-cat="${k}" aria-pressed="${S.cat===k}">${l}</button>`).join('')}</div>
+  <div class="wrap">${list.map(a=>{const done=S.explained.includes(a.id), sv=S.saved.includes(a.id), p=S.poll[a.id];
+    return `<article class="card ${done?'done':''}"><div style="display:flex;justify-content:space-between;align-items:center"><span class="tag c-${a.cat}">${CAT[a.cat][0]}</span><button class="sv2" data-save="${a.id}" aria-pressed="${sv}">${ii('bookmark')}${sv?'保存済み':'保存'}</button></div>
+    <h3>${a.title}</h3><p class="poll">${a.poll[0]}</p><div class="chips">${a.poll.slice(1).map((o,i)=>`<button class="chip" data-poll="${a.id}" data-v="${i}" aria-pressed="${p===i}">${o}</button>`).join('')}</div>
+    <button class="go" data-go="${a.id}"><span>${done?'✓ 説明できるようになった':'1分で読む'}</span><span>›</span></button></article>`}).join('')}</div>${tabs('home')}`;
+}
+
+/* article */
+function calcCard(a){
+  const st=art(a.id), c=a.calc, k=st.c??c.def(), o=c.o.find(x=>x[0]===k)||c.o[0];
+  return `<div class="calc"><p class="t">あなたの場合は？（試算の例）</p><p class="s">${c.as}</p><b style="font-size:14px">${c.q}</b>
+  <div class="chips">${c.o.map(x=>`<button class="chip" data-c="${x[0]}" aria-pressed="${x[0]===o[0]}">${x[1]}</button>`).join('')}</div>
+  <div class="res">${o[2]}<b>${o[3]}</b>${o[4]}</div><p class="small">※仮定の数字での試算です。実際の制度内容は未定です</p></div>`;
+}
+function exCard(a){
+  const st=art(a.id), ok=st.ex===a.ok;
+  return `<div class="ex" id="ex"><h3>${ii('bulb','y')}友達に一言で説明するなら？</h3><p class="s">いちばん伝わりそうなものを選んでみよう</p>
+  ${a.ex.map((o,i)=>`<button class="opt ${ok&&i===a.ok?'ok':''} ${st.wrong.includes(i)&&!ok?'ng':''}" data-opt="${i}" ${ok?'disabled':''}>${o}</button>`).join('')}
+  ${st.wrong.length&&!ok?`<div class="fb ng"><b>${ii('x','ng')}おしい！</b> 言いすぎや思いこみが入っているかも。記事をもう一度見て、選びなおしてみよう。</div>`:''}
+  ${ok?`<div class="fb ok"><b>${ii('check','ok')}その説明で伝わるよ！</b> マイページの「人に説明できるようになったこと」に追加しました。</div>
+  <p class="q" style="margin-bottom:0">自分の言葉でも書いてみる（任意）</p><textarea id="words" maxlength="120" placeholder="自分ならどう言う？">${esc(st.words)}</textarea>
+  <div class="acts"><button class="btn ghost" id="send">友達に送る文をコピー</button><button class="btn" data-go="mypage">マイページを見る</button></div>`:''}</div>`;
+}
+function nextArt(a){const i=ARTS.indexOf(a);const n=ARTS[(i+1)%ARTS.length];return `<button class="next" data-go="${n.id}"><span style="color:var(--ink)">次の記事：${n.title}</span><span>›</span></button>`}
+function withTerm(t,a){return a.term&&t.includes(a.term)?esc(t).replace(esc(a.term),`<button class="term" data-term="${esc(a.term)}">${esc(a.term)}</button>`):esc(t)}
+function renderArticle(id){
+  const a=A(id), st=art(id), o=[];
+  o.push(`<div class="bub">${withTerm(a.b[0],a)}</div>`,`<div class="bub">${withTerm(a.b[1],a)}</div>`);
+  o.push(`<div class="impact"><p class="t">あなたへの影響</p>${a.imp.map(([e,t])=>`<div><span class="ico">${svg(e)}</span>${t}</div>`).join('')}</div>`);
+  o.push(`<div class="bub">どうだった？</div>`);
+  const R=[['ok','checkc','わかった'],['more','search','もっと知りたい'],['hard','face','むずかしい']];
+  o.push(`<div class="react">${R.map(([k,i,l])=>`<button data-r="${k}" class="r-${k}" aria-pressed="${st.r===k}" ${st.r&&st.r!==k?'disabled':''}><span class="rc">${svg(i)}</span>${l}</button>`).join('')}</div>`);
+  o.push(`<p class="src">出典：<a href="${a.src[1]}" target="_blank" rel="noopener">${a.src[0]}</a>（一次情報）・記事はデザイン用サンプル</p>`);
+  if(st.r==='ok') o.push(`<div class="bub">いいね！じゃあ、友達に一言で説明できる？</div>`,exCard(a));
+  if(st.r==='hard') o.push(`<div class="bub">だいじょうぶ。もっとかんたんに言うと…</div><div class="ans">${a.hard}</div><div class="bub">これなら、友達に一言で説明できそう？</div>`,exCard(a));
+  if(st.r==='more'){
+    const P=[['why','なんでそうなるの？'],['src','元の情報は？'],['op','反対の意見は？'],['me','自分にどう関係する？']];
+    o.push(`<div class="bub">どれが気になる？</div><div class="chips">${P.map(([k,l])=>`<button class="chip" data-p="${k}" aria-pressed="${st.picks.includes(k)}">${l}</button>`).join('')}</div>`);
+    for(const p of st.picks){
+      o.push(`<div class="bub me">${P.find(x=>x[0]===p)[1]}</div>`);
+      if(p==='why') o.push(`<div class="ans">${ii('bulb','y')}${a.why}</div>`);
+      if(p==='src') o.push(`<div class="ans">元の情報はここから見られるよ<br>${ii('link','b')}<a href="${a.src[1]}" target="_blank" rel="noopener">一次情報を見る（${a.src[0]}）</a></div>`);
+      if(p==='op') o.push(`<div class="ans">${ii('swap','b')}${a.op}</div>`);
+      if(p==='me') o.push(`<div class="bub">じゃあ自分の場合は？</div>`,a.calc?calcCard(a):`<div class="ans">この話は、お金の金額より「知っておくと動きやすい」タイプの話。同じジャンルの記事もチェックしよう。</div>`);
+    }
+    if(st.picks.length) o.push(`<div class="bub">${ii('pen','g')}この記事、復習クイズに入れておくね</div>`,exCard(a));
+  }
+  if(st.ex===a.ok) o.push(nextArt(a));
+  const sv=S.saved.includes(id);
+  $('#app').innerHTML=`<header class="hd"><button class="ic" data-go="${lastTab}" aria-label="戻る">${svg('back')}</button><h2>${CAT[a.cat][0]}の1分</h2><button class="sv" data-save="${id}" aria-pressed="${sv}">${sv?'保存済み':'保存'}</button></header><main class="body chat">${o.join('')}</main>`;
+}
+
+/* calendar */
+function renderCal(){
+  const m=S.month, y=2026, first=new Date(y,m-1,1).getDay(), days=new Date(y,m,0).getDate(), ev=EVENTS.filter(e=>e[0]===m), t=new Date();
+  const cells=[...'日月火水木金土'].map(w=>`<div class="w">${w}</div>`).concat(Array(first).fill('<div></div>'));
+  for(let d=1;d<=days;d++){const e=ev.find(x=>x[1]===d);const isT=t.getFullYear()===y&&t.getMonth()+1===m&&t.getDate()===d;
+    cells.push(e?`<button class="d ev ${isT?'today':''}" data-ev="${EVENTS.indexOf(e)}" aria-label="${m}月${d}日 ${e[3]}">${d}<i style="background:var(--${e[2]})"></i></button>`:`<div class="d ${isT?'today':''}">${d}</div>`)}
+  $('#app').innerHTML=`<header class="ph"><p>決まる日・変わる日をチェック（日付はサンプル）</p><h1>制度カレンダー</h1></header>
+  <div class="wrap"><div class="card"><div class="mon"><button data-mon="-1" aria-label="前の月" ${m<=10?'disabled style="opacity:.25"':''}>‹</button><b>${y}年${m}月</b><button data-mon="1" aria-label="次の月" ${m>=11?'disabled style="opacity:.25"':''}>›</button></div><div class="grid">${cells.join('')}</div></div>
+  <div class="card"><h3 style="margin:0 0 4px;font-size:16px">この月の予定</h3>${ev.slice().sort((a,b)=>a[1]-b[1]).map(e=>`<button class="ev-row" data-ev="${EVENTS.indexOf(e)}"><span class="dt" style="background:var(--${e[2]})">${e[0]}/<br>${e[1]}</span><span><b>${e[3]}</b><small>${ii(CAT[e[2]][1])}${CAT[e[2]][0]}・タップで詳しく</small></span></button>`).join('')}</div></div>${tabs('calendar')}`;
+}
+
+/* quiz */
+function renderQuiz(){
+  const q=S.qz; let body, sub='知ってるつもりを試そう';
+  if(!q.lv){
+    const hardOpen=(q.best.normal??0)>=UNLOCK, nr=readArts().length;
+    const card=(k,stars,col,name,desc,locked,extra)=>`<button class="lvc ${locked?'lock':''}" data-lv="${k}" ${locked?'disabled':''}><span class="em" style="background:${col}">${k==='arts'?svg('book'):stars}</span><span class="tx"><b>${name}</b><small>${desc}</small></span><span class="bd">${extra}</span></button>`;
+    const best=k=>q.best[k]!=null?`最高<br><b>${q.best[k]}</b>/10`:'未挑戦';
+    body=`<p class="small" style="margin:0 4px">難易度を選んでね（各10問）</p>
+    ${card('easy','★','#12b886','かんたん',QZ.easy.d,false,best('easy'))}
+    ${card('normal','★★','#2e9bde','ふつう',QZ.normal.d,false,best('normal'))}
+    ${card('hard','★★★','#f96167','むずかしい',hardOpen?QZ.hard.d:`ふつうで${UNLOCK}問以上正解すると挑戦できる`,!hardOpen,hardOpen?best('hard'):svg('lock'))}
+    ${card('arts','','#845ef7','読んだ記事から',nr?`読んだ${nr}本の記事から出題`:'記事を読むと、ここから出題されるよ',!nr,nr?best('arts'):'')}`;
+  } else if(q.i>=q.qs.length){const n=q.qs.length, sc=q.ans.filter((x,i)=>x===q.qs[i][1]).length; sub=lvName(q.lv)+'の結果';
+    body=`<div class="qz" style="text-align:center"><p class="prog" style="justify-content:center">${lvName(q.lv)}</p><div class="score"><span data-count="${sc}">${sc}</span><small> / ${n} 問正解！</small></div><p style="color:var(--sub)">${sc===n?'全問正解！友達にも出題してみよう':sc>=UNLOCK&&q.lv==='normal'?'「むずかしい」に挑戦できるようになったよ':'間違えた問題も、知るきっかけになったね'}</p>
+    <p class="small">これまでの最高：${q.best[q.lv]??sc}問</p><div class="acts"><button class="btn" id="qre">もう一度</button><button class="btn ghost" id="qsel">難易度を選ぶ</button><button class="link" data-go="dict" style="margin-top:0">用語辞典を見る</button></div></div>`;
+  } else {const n=q.qs.length,[t,ans,why,from]=q.qs[q.i], a=q.ans[q.i], done=a!==undefined; sub=lvName(q.lv)+'・'+n+'問';
+    body=`<div class="qz"><div class="prog"><span>第 ${q.i+1} 問</span><span>${q.i+1} / ${n}</span></div><div class="bar"><i style="width:${(q.i+(done?1:0))/n*100}%;background:${q.lv==='arts'?'#845ef7':QZ[q.lv].col}"></i></div>${from?`<p class="from">${svg('book')}記事「${from}」より</p>`:''}<h2>${t}</h2>
+    <div class="ox"><button class="o ${done&&a===true?'pick':''}" data-ox="1" ${done?'disabled':''} aria-label="まる">〇</button><button class="x ${done&&a===false?'pick':''}" data-ox="0" ${done?'disabled':''} aria-label="ばつ">×</button></div>
+    ${done?`<div class="fb ${a===ans?'ok':'ng'}"><b>${a===ans?ii('check','ok')+'正解！':ii('x','ng')+'おしい！'}</b>正解は${ans?'〇':'×'}。${why}</div><div class="acts"><button class="btn" id="qn">${q.i+1<n?'次の問題 ›':'結果を見る'}</button></div>`:''}</div>
+    <button class="link" id="qsel">難易度を選び直す</button>`;}
+  $('#app').innerHTML=`<header class="ph"><p>${sub}</p><h1>〇×クイズ</h1></header><div class="wrap">${body}</div>${tabs('quiz')}`;
+}
+
+/* vote */
+function voteResult(){
+  const v=S.vote.ans; const sc=i=>VO[v[i]]?.[1]??0;
+  const econ=(sc(2)-sc(4)-sc(0))/6, free=(sc(3)-sc(1))/4; // -1..1
+  const themes=[];
+  themes.push(econ>0.15?['景気対策と賃上げをめぐる議論',U.cao]:econ<-0.15?['社会保障費の財源について',U.mhlw.replace(/seisaku.*/,'')]:['社会保障費の財源について',U.mhlw.replace(/seisaku.*/,'')]);
+  themes.push(free>0.15?['働き方や生き方の多様化をめぐる議論',U.mhlw.replace(/seisaku.*/,'')]:free<-0.15?['防災・安全への予算をめぐる議論',U.cao]:['教育予算の配分をめぐる議論',U.mext]);
+  return {econ,free,themes};
+}
+function renderVote(){
+  const st=S.vote, n=VQ.length; let body;
+  if(st.done){const r=voteResult(); const pos=x=>50+x*45;
+    body=`<div class="qz"><h2 style="margin-bottom:6px">あなたの回答傾向</h2><p class="small" style="margin:0 0 6px">5つの答えから、考え方の傾きを示しています。</p>
+    <div class="axis"><div class="ends"><span>経済重視</span><span>生活・福祉重視</span></div><div class="line"><span class="dot" style="left:${pos(-r.econ)}%"></span></div></div>
+    <div class="axis"><div class="ends"><span>個人の自由</span><span>社会の安定</span></div><div class="line"><span class="dot" style="left:${pos(-r.free)}%"></span></div></div>
+    <h3 style="font-size:15px;margin:18px 0 4px">関連する政策テーマ</h3>${r.themes.map(t=>`<div class="li"><span>${t[0]}</span><a href="${t[1]}" target="_blank" rel="noopener" style="flex:none;font-size:13px">出典を見る ›</a></div>`).join('')}
+    <p class="disc">※これは回答傾向を示す参考情報です。特定の政党・候補者への投票を推奨するものではありません。</p><div class="acts"><button class="btn ghost" id="vre">もう一度診断する</button></div></div>`;
+  } else if(st.i<0){body='';}
+  else {const a=st.ans[st.i];
+    body=`<div class="qz"><div class="prog"><span>質問 ${st.i+1}</span><span>${st.i+1} / ${n}</span></div><div class="bar"><i style="width:${st.i/n*100}%"></i></div><h2 style="font-size:19px">${VQ[st.i]}</h2>
+    <div class="vo">${VO.map((o,i)=>`<button data-vo="${i}" aria-pressed="${a===i}">${o[0]}</button>`).join('')}</div>
+    <div class="acts" style="grid-template-columns:${st.i?'1fr 2fr':'1fr'}">${st.i?'<button class="btn ghost" id="vb">戻る</button>':''}<button class="btn" id="vn" ${a===undefined?'disabled':''}>${st.i+1<n?'次へ':'結果を見る'}</button></div>
+    <p class="disc" style="margin-top:14px">特定の政党は推奨しません。正解・不正解はありません。</p></div>`;}
+  $('#app').innerHTML=`<header class="ph"><p>5問で考え方をふりかえる</p><h1>投票診断</h1></header><div class="wrap">${body}</div>${tabs('vote')}`;
+}
+
+/* dict */
+function renderDict(q=''){
+  const list=TERMS.filter(t=>!q||t[0].includes(q)||t[1].includes(q)||t[2].includes(q));
+  const html=`<div class="card">${list.length?list.map(t=>`<button class="term-row" data-term="${t[0]}"><b>${t[0]}</b><span>${t[2]}</span></button>`).join(''):`<p class="small">「${esc(q)}」に合う言葉は見つかりませんでした。</p>`}</div>`;
+  if($('#dl')){$('#dl').innerHTML=html;return}
+  $('#app').innerHTML=`<header class="hd"><button class="ic" data-go="${lastTab}" aria-label="戻る">${svg('back')}</button><h2>用語辞典</h2></header>
+  <div class="wrap" style="padding-top:16px"><input class="field" id="dq" type="search" placeholder="言葉を検索（例：税）" autocomplete="off" value="${esc(q)}"><div id="dl">${html}</div></div>${tabs('mypage')}`;
+}
+
+/* mypage */
+function renderMy(){
+  const M=money(), n=S.explained.length, d=new Date(), mon=new Date(d); mon.setDate(d.getDate()-((d.getDay()+6)%7));
+  const wk=[...Array(7)].map((_,i)=>{const x=new Date(mon);x.setDate(mon.getDate()+i);const k=dkey(x);return {on:S.days.includes(k),t:k===today(),l:'月火水木金土日'[i]}});
+  const streak=(()=>{let c=0;const x=new Date();while(S.days.includes(dkey(x))){c++;x.setDate(x.getDate()-1)}return c})();
+  $('#app').innerHTML=`<main class="wrap" style="padding-top:calc(env(safe-area-inset-top) + 16px)"><div class="mphd"><h1>マイページ</h1><p>${S.name?esc(S.name)+'さん':'あなた'}・この端末に保存されています</p></div>
+  <div class="box"><h3>${ii('bulb','y')}人に説明できるようになったこと</h3><div class="cnt"><span data-count="${n}">${n}</span><small>個</small></div>
+  ${n?S.explained.map(id=>{const a=A(id), w=art(id).words;return a?`<button class="li" data-go="${id}"><span>${a.title}</span><span class="badge">説明できる</span></button>${w?`<p class="mine">自分の言葉：${esc(w)}</p>`:''}`:''}).join(''):`<p class="small">記事を読んで「友達に一言で説明するなら？」に正解すると、ここに増えていきます。</p>`}</div>
+  <div class="box"><div class="stats"><div><b>${streak}</b>日連続</div><div><b>${bestMax()??'—'}</b>クイズ最高</div><div><b>${S.saved.length}</b>保存</div></div></div>
+  <div class="box"><h3>${ii('coins','g')}あなたに関係しそうなお金</h3><div class="cnt" style="font-size:32px"><small style="margin:0 4px 0 0">年</small>約<span data-count="${M.total}" data-fmt="man">${man(M.total)}</span>万円</div>
+  <div class="rows">${M.rows.map(r=>`<div class="row ${r[2]?'off':''}"><span>${r[0]}</span><b>${r[1]}</b></div>`).join('')}</div>
+  <p class="note">最初に答えたあなたの状況と、記事の試算をもとにした目安です（実際の制度内容は未定）。</p><button class="reset" data-go="about">答えを変える</button></div>
+  <div class="box"><h3>${ii('calendar','b')}今週の利用</h3><div class="week">${wk.map(w=>`<div class="${w.t?'today':''}"><i class="${w.on?'on':''}">${w.on?'✓':'・'}</i>${w.l}</div>`).join('')}</div></div>
+  <div class="box"><h3>${ii('bookmark','r')}保存した記事</h3>${S.saved.length?S.saved.map(id=>A(id)?`<button class="li" data-go="${id}"><span>${A(id).title}</span><span class="tag c-${A(id).cat}">${CAT[A(id).cat][0]}</span></button>`:'').join(''):`<p class="small">まだありません。記事の「保存」を押すとここに貯まります。</p>`}</div>
+  <div class="box"><h3>${ii('book','b')}そのほか</h3><button class="li" data-go="dict"><span>用語辞典</span><span>›</span></button><button class="li" data-go="notice"><span>通知のイメージを見る</span><span>›</span></button></div>
+  <div class="box"><h3>${ii('gear','b')}設定</h3><button class="li" id="season" role="switch" aria-checked="${S.season!==false}"><span>季節テーマ<small style="display:block;color:var(--sub);font-size:12px">冬はホームに雪が降ります</small></span><span class="sw"></span></button></div>
+  <button class="reset" id="reset">最初からやり直す（展示用）</button></main>${tabs('mypage')}`;
+}
+
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);setTimeout(()=>e.remove(),2200)}
+function modal(html){$('#layer').innerHTML=`<div class="ov" id="ov"><div class="pop" role="dialog" aria-modal="true">${html}</div></div>`}
+function termPop(w,open){const t=TERMS.find(x=>x[0]===w);if(!t)return;modal(`<h3>${t[0]}</h3><p class="yomi">${t[1]}</p><div>${t[2]}</div>${open?`<div class="morebox"><b>もっとくわしく</b>${t[3]}</div><button class="more" data-tm="${t[0]}" data-o="0">閉じる ︿</button>`:`<button class="more" data-tm="${t[0]}" data-o="1">もっとくわしく見る ›</button>`}<button class="btn" id="close">OK</button>`)}
+const rerender=()=>{const y=window.scrollY;render();window.scrollTo(0,y)};
+const scrollLast=sel=>setTimeout(()=>{const b=[...document.querySelectorAll(sel)].pop();b&&b.scrollIntoView({behavior:'smooth',block:'start'})},60);
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,#ov'); if(!t) return;
+  if(t.id==='ov'){if(e.target===t)$('#layer').innerHTML='';return}
+  const v=view(), D=t.dataset;
+  if(D.go){$('#layer').innerHTML='';go(D.go);return}
+  if(D.set){const k=D.set;S[k]=k==='hours'?Number(D.v):D.v;save();t.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===t));const nx=$('#next');if(nx)nx.disabled=!(S.home&&S.hours!==null&&S.schol);return}
+  if(t.id==='next'){go('money');return}
+  if(t.id==='skip'){S.home=S.home||'alone';S.hours=S.hours??12;S.schol=S.schol||'yes';save();go('money');return}
+  if(D.cat){S.cat=D.cat;save();render();return}
+  if(D.poll){S.poll[D.poll]=Number(D.v);save();t.parentElement.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===t));toast('ありがとう！記事を読んでみよう');return}
+  if(D.save){const id=D.save,i=S.saved.indexOf(id);i<0?S.saved.push(id):S.saved.splice(i,1);save();toast(i<0?'マイページに保存したよ':'保存を外したよ');rerender();return}
+  const a=A(v), st=a&&art(v);
+  if(D.r&&st){if(st.r)return;st.r=D.r;save();rerender();return}
+  if(D.p&&st){if(!st.picks.includes(D.p)){st.picks.push(D.p);save();rerender()}return}
+  if(D.c&&st){st.c=D.c;save();rerender();return}
+  if(D.opt&&st){const i=Number(D.opt);if(i===a.ok){st.ex=i;if(!S.explained.includes(v))S.explained.push(v);toast('「説明できる」が1つ増えたよ');confetti()}else if(!st.wrong.includes(i))st.wrong.push(i);save();rerender();return}
+  if(t.id==='send'&&a){const w=($('#words')||{}).value||a.ex[a.ok];const txt=`ねえ知ってる？ ${w}（Polimoの1分ニュースより）`;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast('コピーしたよ。LINEに貼り付けて送れます'),()=>toast('コピーできませんでした'));return}
+  if(D.term){termPop(D.term,false);return}
+  if(D.tm){termPop(D.tm,D.o==='1');return}
+  if(t.id==='close'){$('#layer').innerHTML='';return}
+  if(D.mon){S.month=Math.min(11,Math.max(10,S.month+Number(D.mon)));save();render();return}
+  if(D.ev){const x=EVENTS[Number(D.ev)];modal(`<h3 style="color:var(--ink);font-size:20px">${x[3]}</h3><p class="yomi">${x[0]}/${x[1]}・${ii(CAT[x[2]][1])}${CAT[x[2]][0]}</p><div>${x[4]}</div><p style="margin:12px 0 0">${ii('link','b')}<a href="${x[6]}" target="_blank" rel="noopener">一次情報を見る（${x[5]}）</a></p><button class="btn" id="close">OK</button>`);return}
+  if(D.lv){const k=D.lv,qs=k==='arts'?artQs():shuffle(QZ[k].q.slice());if(!qs.length)return;Object.assign(S.qz,{lv:k,qs,i:0,ans:[]});save();render();return}
+  if(D.ox!==undefined){const q=S.qz;q.ans[q.i]=D.ox==='1';save();render();if(q.ans[q.i]===q.qs[q.i][1])confetti(36);return}
+  if(t.id==='qn'){const q=S.qz;q.i++;if(q.i>=q.qs.length){const sc=q.ans.filter((x,i)=>x===q.qs[i][1]).length,was=(q.best.normal??0)>=UNLOCK;q.best[q.lv]=Math.max(q.best[q.lv]??0,sc);if(sc===q.qs.length)setTimeout(()=>confetti(110),500);if(q.lv==='normal'&&!was&&sc>=UNLOCK)setTimeout(()=>toast('「むずかしい」が解放されたよ'),700)}save();render();return}
+  if(t.id==='qre'){const k=S.qz.lv;Object.assign(S.qz,{qs:k==='arts'?artQs():shuffle(QZ[k].q.slice()),i:0,ans:[]});save();render();return}
+  if(t.id==='qsel'){S.qz.lv=null;save();render();window.scrollTo(0,0);return}
+  if(t.id==='season'){S.season=S.season===false;save();rerender();toast(S.season?'季節テーマをオンにしたよ':'季節テーマをオフにしたよ');return}
+  if(D.vo){S.vote.ans[S.vote.i]=Number(D.vo);save();rerender();return}
+  if(t.id==='vn'){if(S.vote.i+1<VQ.length)S.vote.i++;else S.vote.done=true;save();render();return}
+  if(t.id==='vb'){S.vote.i=Math.max(0,S.vote.i-1);save();render();return}
+  if(t.id==='vre'){S.vote={i:0,ans:[],done:false};save();render();return}
+  if(t.id==='reset'){modal(`<h3 style="color:var(--ink)">最初からやり直しますか？</h3><p style="font-size:14px;color:var(--sub)">答え・「説明できるようになったこと」・クイズや診断の結果が消えて、最初の画面に戻ります。次の人に触ってもらうときに使います。</p><button class="btn" id="doreset">やり直す</button><button class="link" id="close">やめる</button>`);return}
+  if(t.id==='doreset'){try{localStorage.removeItem(KEY)}catch(e){}S=structuredClone(BASE);S.days=[today()];save();$('#layer').innerHTML='';go('start');return}
+});
+document.addEventListener('input',e=>{
+  const id=e.target.id;
+  if(id==='nm'){S.name=e.target.value.trim();save()}
+  if(id==='words'){art(view()).words=e.target.value;save()}
+  if(id==='dq'){renderDict(e.target.value.trim())}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#layer').innerHTML=''});
+window.addEventListener('hashchange',render);
+document.addEventListener('touchstart',()=>{},{passive:true});
+{let sx=null,dx=0;const app=()=>$('#app');
+document.addEventListener('touchstart',e=>{const t=e.touches[0];const r=app().getBoundingClientRect();sx=(lvl(view())===11&&t.clientX-r.left<28&&!$('#layer').innerHTML)?t.clientX:null;dx=0},{passive:true});
+document.addEventListener('touchmove',e=>{if(sx===null)return;dx=Math.max(0,e.touches[0].clientX-sx);app().style.transition='none';app().style.transform=`translateX(${dx}px)`},{passive:true});
+document.addEventListener('touchend',()=>{if(sx===null)return;const a=app();a.style.transition='transform .25s ease-out';
+  if(dx>90){a.style.transform=`translateX(100%)`;setTimeout(()=>{a.style.transition='none';a.style.transform='';skipAnim=true;go(lastTab);},200)}else{a.style.transform=''}sx=null});}
+render();
+}
+</script>
+</body>
+</html>
