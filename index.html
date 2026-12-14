@@ -226,10 +226,10 @@ button:active:not(:disabled){transform:scale(.95)}
 @keyframes push{from{transform:translateX(100%)}}
 @keyframes popb{from{transform:translateX(-28%)}}
 @keyframes fade{from{opacity:0}}
-.ghost{position:fixed;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:1}
-.ghost>div{background:var(--bg);min-height:100%}
-.ghost.push>div{animation:gpush .38s cubic-bezier(.2,.85,.25,1) forwards}
-.ghost.pop{z-index:8}.ghost.pop>div{box-shadow:-8px 0 24px #1f2a5c1a;animation:gpop .38s cubic-bezier(.2,.85,.25,1) forwards}
+.pgghost{position:fixed;top:0;bottom:0;overflow:hidden;pointer-events:none;z-index:1}
+.pgghost>div{background:var(--bg);min-height:100%}
+.pgghost.push>div{animation:gpush .38s cubic-bezier(.2,.85,.25,1) forwards}
+.pgghost.pop{z-index:8}.pgghost.pop>div{box-shadow:-8px 0 24px #1f2a5c1a;animation:gpop .38s cubic-bezier(.2,.85,.25,1) forwards}
 @keyframes gpush{to{transform:translate(-28%,var(--gy));filter:brightness(.92)}}
 @keyframes gpop{to{transform:translate(100%,var(--gy))}}
 /* typing */
@@ -462,7 +462,7 @@ const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let curView=null,lastTab='home',shown=0,seqGen=0,skipAnim=false;const scrollMem={};
 function ghost(dir){
   const app=$('#app'),r=app.getBoundingClientRect(),g=document.createElement('div');
-  g.className='ghost '+dir;g.style.left=r.left+'px';g.style.width=r.width+'px';
+  g.className='pgghost '+dir;g.style.left=r.left+'px';g.style.width=r.width+'px';
   const inner=document.createElement('div');inner.style.setProperty('--gy',-window.scrollY+'px');inner.style.transform=`translateY(${-window.scrollY}px)`;
   [...app.children].forEach(c=>{if(!c.classList.contains('tabs')){const k=c.cloneNode(true);if(k.classList.contains('hd'))k.style.position='relative';inner.append(k)}});
   g.append(inner);document.body.append(g);setTimeout(()=>g.remove(),420);
